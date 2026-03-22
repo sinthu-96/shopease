@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-shopping-bag"></i> ShopEase
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <div id="nav-auth" class="d-flex align-center gap-4"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <h2 style="margin-bottom: 2rem;">Your Cart</h2>
+            
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                <div id="cart-items" style="flex: 1; min-width: 300px;">
+                    <div class="loader"></div>
+                </div>
+                
+                <div id="order-summary" style="width: 350px;">
+                    <!-- Summary populated by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

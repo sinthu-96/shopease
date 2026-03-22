@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background-color: var(--background);">
+
+    <nav class="navbar">
+        <div class="container text-center" style="display: flex; justify-content: center;">
+            <a href="index.html" class="brand">
+                <i class="fas fa-shopping-bag"></i> ShopEase
+            </a>
+            <span style="margin-left: 1rem; color: var(--text-muted); padding-left: 1rem; border-left: 1px solid var(--border);">Secure Checkout</span>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <a href="cart.html" style="display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 2rem; color: var(--text-muted);">
+                <i class="fas fa-arrow-left"></i> Back to Cart
+            </a>
+            
+            <div style="display: flex; gap: 2rem; flex-wrap: wrap;">
+                
+                <!-- Form Area -->
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="card" style="padding: 2rem;">
+                        <h3 style="margin-bottom: 1.5rem;">Shipping Information</h3>
+                        
+                        <form id="checkout-form">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Address</label>
+                                <input type="text" id="address" class="form-control" placeholder="123 Tech Lane" required>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem;">
+                                <div class="form-group" style="flex: 2;">
+                                    <label class="form-label">City</label>
+                                    <input type="text" id="city" class="form-control" required>
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label class="form-label">ZIP Code</label>
+                                    <input type="text" id="zip" class="form-control" required>
+                                </div>
+                            </div>
+
+                            <h3 style="margin: 2rem 0 1.5rem;">Payment Method</h3>
+                            <div class="card" style="padding: 1rem; border: 1px solid var(--primary); background: rgba(79, 70, 229, 0.05); margin-bottom: 1.5rem;">
+                                <div class="d-flex align-center gap-2">
+                                    <input type="radio" checked> 
+                                    <span style="font-weight: 500;">Cash on Delivery / Pay at Store</span>
+                                </div>
+                                <p style="font-size: 0.875rem; margin-top: 0.5rem; margin-bottom: 0;">For MVP purposes, payments are handled physically.</p>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" style="padding: 1rem; font-size: 1.125rem;">
+                                Place Order
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div style="width: 350px;">
+                    <div class="card" style="padding: 2rem; background: var(--surface);">
+                        <h3 style="margin-bottom: 1.5rem;">Order Details</h3>
+                        <div id="checkout-summary">
+                            <div class="loader"></div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>

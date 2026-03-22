@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); align-items: center; justify-content: center;">
+
+    <div class="auth-container">
+        <a href="index.html" class="brand" style="justify-content: center; margin-bottom: 2rem; font-size: 2rem;">
+            <i class="fas fa-shopping-bag"></i> ShopEase
+        </a>
+        
+        <h2 style="margin-bottom: 1.5rem;">Welcome Back</h2>
+        
+        <form id="login-form">
+            <div class="form-group" style="text-align: left;">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            
+            <div class="form-group" style="text-align: left;">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 mt-4" style="padding: 1rem;">Login</button>
+        </form>
+        
+        <p class="mt-4" style="margin-bottom: 0;">
+            Don't have an account? <a href="register.html" style="font-weight: 600;">Sign up</a>
+        </p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

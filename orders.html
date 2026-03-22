@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | ShopEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="brand">
+                <i class="fas fa-shopping-bag"></i> ShopEase
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span id="cart-badge" class="cart-badge" style="display: none;">0</span>
+                </a>
+                <div id="nav-auth" class="d-flex align-center gap-4"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container" style="max-width: 800px;">
+            <div class="d-flex justify-between align-center" style="margin-bottom: 2rem;">
+                <h2>My Orders</h2>
+                <a href="index.html" class="btn btn-primary btn-outline" style="padding: 0.5rem 1rem;">Continue Shopping</a>
+            </div>
+            
+            <div id="orders-container">
+                <div class="loader"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Order Details -->
+    <div id="order-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="card" style="width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative;">
+            <button onclick="closeModal()" style="position: absolute; top: 1.5rem; right: 1.5rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);"><i class="fas fa-times"></i></button>
+            <h3 style="margin-bottom: 1.5rem;">Order Details</h3>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getAuthUser();
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const container = select('#orders-container');
+            const modal = select('#order-modal');
+            const modalContent = select('#modal-content');
+
+            const fetchOrders = async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/orders.php?user_id=${user.id}`);
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        renderOrders(data.orders);
+                    } else {
+                        container.innerHTML = `<p>${data.message}</p>`;
+                    }
+                } catch (err) {
+                    container.innerHTML = `<p>Failed to load orders.</p>`;
+                }
+            };
+
+            const getStatusBadge = (status) => {
+                const colors = {
+                    'pending': 'bg-yellow-100 text-yellow-800',
+                    'processing': 'bg-blue-100 text-blue-800',
+                    'completed': 'bg-green-100 text-green-800',
+                    'cancelled': 'bg-red-100 text-red-800'
+                };
+                let bgMap = {
+                    'pending': '#fef3c7', 'processing': '#dbeafe', 'completed': '#d1fae5', 'cancelled': '#fee2e2'
+                };
+                let textMap = {
+                    'pending': '#92400e', 'processing': '#1e40af', 'completed': '#065f46', 'cancelled': '#991b1b'
+                };
+                
+                return `<span style="background: ${bgMap[status]}; color: ${textMap[status]}; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">${status}</span>`;
+            };
+
+            const renderOrders = (orders) => {
+                if (orders.length === 0) {
+                    container.innerHTML = `
+                        <div class="card text-center" style="padding: 4rem 2rem;">
+                            <i class="fas fa-box-open fa-3x" style="color: var(--border); margin-bottom: 1rem;"></i>
+                            <h3>No orders yet</h3>
+                            <p>When you place an order, it will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = orders.map(order => `
+                    <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <div class="d-flex align-center gap-2 mb-4">
+                                <span style="font-weight: 700; font-size: 1.125rem;">Order #${order.id}</span>
+                                ${getStatusBadge(order.status)}
+                            </div>
+                            <p style="margin: 0; font-size: 0.875rem;">Placed on: ${new Date(order.created_at).toLocaleDateString()}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700; font-size: 1.25rem; color: var(--primary); margin-bottom: 0.5rem;">
+                                ${formatCurrency(order.total_amount)}
+                            </div>
+                            <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.875rem;" onclick="viewOrder(${order.id})">View Details</button>
+                        </div>
+                    </div>
+                `).join('');
+            };
+
+            window.viewOrder = async (orderId) => {
+                modal.style.display = 'flex';
+                modalContent.innerHTML = '<div class="loader"></div>';
+                
+                try {
+                    const res = await fetch(`${API_BASE}/orders.php?user_id=${user.id}&id=${orderId}`);
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        const order = data.order;
+                        modalContent.innerHTML = `
+                            <div class="d-flex justify-between align-center mb-4">
+                                <div>
+                                    <h4 style="margin:0;">Order #${order.id}</h4>
+                                    <span style="font-size: 0.875rem; color: var(--text-muted);">${new Date(order.created_at).toLocaleString()}</span>
+                                </div>
+                                ${getStatusBadge(order.status)}
+                            </div>
+                            
+                            <div style="background: var(--background); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1.5rem;">
+                                <strong>Shipping Address:</strong><br>
+                                <span style="font-size: 0.875rem;">${order.shipping_address}</span>
+                            </div>
+
+                            <h4 style="margin-bottom: 1rem;">Items</h4>
+                            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+                                ${order.items.map(item => `
+                                    <div class="d-flex justify-between align-center">
+                                        <div class="d-flex align-center gap-2">
+                                            <img src="${item.image_url}" style="width: 40px; height: 40px; border-radius: 4px; object-fit: cover;">
+                                            <div>
+                                                <span style="font-size: 0.875rem; font-weight: 600;">${item.name}</span>
+                                                <div style="font-size: 0.75rem; color: var(--text-muted);">Qty: ${item.quantity} × ${formatCurrency(item.price)}</div>
+                                            </div>
+                                        </div>
+                                        <span style="font-weight: 600;">${formatCurrency(item.price * item.quantity)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <hr style="margin: 1rem 0; border: none; border-top: 1px solid var(--border);">
+                            <div class="d-flex justify-between align-center" style="font-size: 1.25rem; font-weight: 700;">
+                                <span>Total Paid:</span>
+                                <span>${formatCurrency(order.total_amount)}</span>
+                            </div>
+                        `;
+                    }
+                } catch (err) {
+                    modalContent.innerHTML = `<p>Error loading order details.</p>`;
+                }
+            };
+
+            window.closeModal = () => {
+                modal.style.display = 'none';
+            };
+
+            fetchOrders();
+        });
+    </script>
+</body>
+</html>
